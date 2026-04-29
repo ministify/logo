@@ -1,0 +1,113 @@
+<style>
+    /* Widget Container */
+    .ministify-float-link {
+        position: fixed;
+        top: 15px;
+        left: 15px;
+        z-index: 9999;
+        display: block;
+        text-decoration: none;
+        border-radius: 50%;
+        -webkit-tap-highlight-color: transparent;
+
+        /* TRANSITION SETUP: 
+           We transition the 'transform' property for smooth sliding */
+        transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        transform: translateY(0); /* Default state: visible */
+    }
+
+    /* The class added by JavaScript to hide the element */
+    .ministify-float-link.scroll-hidden {
+        /* Move it up by 120px (enough to clear the icon size + top margin) */
+        transform: translateY(-120px);
+    }
+
+    /* Pulse Animation Keyframes */
+    @keyframes pulse-ring {
+        0% {
+            box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.2);
+            transform: scale(0.95);
+        }
+        70% {
+            box-shadow: 0 0 0 12px rgba(0, 0, 0, 0);
+            transform: scale(1);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+            transform: scale(0.95);
+        }
+    }
+
+    /* Logo Image Styling */
+    .ministify-float-img {
+        width: 60px;
+        height: auto;
+        border-radius: 50px;
+        display: block;
+        
+        /* Apply the pulsating animation */
+        animation: pulse-ring 2s infinite ease-in-out;
+        transition: transform 0.3s ease, box-shadow 0.3s ease; 
+    }
+
+    /* Interactive Hover Effect */
+    .ministify-float-link:hover .ministify-float-img {
+        /* Pause the pulse and enlarge slightly on hover for interactivity */
+        animation-play-state: paused;
+        transform: scale(1.15);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Hover fix for when it's hidden to prevent accidental triggers */
+    .ministify-float-link.scroll-hidden:hover .ministify-float-img {
+        transform: scale(1); /* Keep it standard if somehow triggered */
+        animation-play-state: running;
+    }
+
+    /* Mobile Responsiveness */
+    @media (max-width: 480px) {
+        .ministify-float-link {
+            left: 8px;
+            top: 8px;
+        }
+        .ministify-float-img {
+            width: 40px;
+        }
+    }
+</style>
+
+<a href="https://ministify.com" class="ministify-float-link" id="ministifyWidget" aria-label="Back to Home">
+    <img src="https://payhip.com/cdn-cgi/image/format=auto,width=300/https://pe56d.s3.amazonaws.com/o_1j30ubggs78714622op1a1g154lc.png" 
+         alt="Ministify Logo" 
+         class="ministify-float-img">
+</a>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        let lastScrollTop = 0;
+        const widget = document.getElementById('ministifyWidget');
+
+        window.addEventListener("scroll", function() {
+            // Get current scroll position
+            let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+            // Prevent negative scrolling (rubber-banding effect on mobile)
+            if (scrollTop < 0) {
+                scrollTop = 0;
+            }
+
+            if (scrollTop > lastScrollTop) {
+                // SCROLLING DOWN
+                // Only hide if we've scrolled past the initial top area (e.g., 50px)
+                if (scrollTop > 50) {
+                    widget.classList.add('scroll-hidden');
+                }
+            } else {
+                // SCROLLING UP
+                widget.classList.remove('scroll-hidden');
+            }
+            
+            lastScrollTop = scrollTop;
+        });
+    });
+</script>
